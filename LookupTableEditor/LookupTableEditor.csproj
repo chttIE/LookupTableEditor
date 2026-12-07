@@ -5,8 +5,8 @@
     <PlatformTarget>x64</PlatformTarget>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Configurations>Debug R20;Debug R21;Debug R22;Debug R23;Debug R24;Debug R25;Debug R26</Configurations>
-    <Configurations>$(Configurations);Release R20;Release R21;Release R22;Release R23;Release R24;Release R25;Release R26</Configurations>
+    <Configurations>Debug R19;Debug R20;Debug R21;Debug R22;Debug R23;Debug R24;Debug R25;Debug R26</Configurations>
+    <Configurations>$(Configurations);Release R19;Release R20;Release R21;Release R22;Release R23;Release R24;Release R25;Release R26</Configurations>
   </PropertyGroup>
   <PropertyGroup Condition="$(Configuration.Contains('Debug'))">
     <DebugType>full</DebugType>
@@ -18,47 +18,50 @@
     <DebugType>none</DebugType>
     <DefineConstants>$(DefineConstants);RELEASE</DefineConstants>
   </PropertyGroup>
+  <PropertyGroup Condition="$(Configuration.Contains('R19'))">
+    <TargetFramework>net472</TargetFramework><RevitVersion>2019</RevitVersion><DefineConstants>$(DefineConstants);R19;R19_OR_GREATER</DefineConstants>
+  </PropertyGroup>
   <PropertyGroup Condition="$(Configuration.Contains('R20'))">
     <TargetFramework>net48</TargetFramework>
     <RevitVersion>2020</RevitVersion>
     <DefineConstants>$(DefineConstants);R20</DefineConstants>
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="$(Configuration.Contains('R21'))">
     <TargetFramework>net48</TargetFramework>
     <RevitVersion>2021</RevitVersion>
     <DefineConstants>$(DefineConstants);R21</DefineConstants>
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R21_OR_GREATER</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R21_OR_GREATER</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="$(Configuration.Contains('R22'))">
     <TargetFramework>net48</TargetFramework>
     <RevitVersion>2022</RevitVersion>
     <DefineConstants>$(DefineConstants);R22</DefineConstants>
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="$(Configuration.Contains('R23'))">
     <TargetFramework>net48</TargetFramework>
     <RevitVersion>2023</RevitVersion>
     <DefineConstants>$(DefineConstants);R23</DefineConstants>
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="$(Configuration.Contains('R24'))">
     <RevitVersion>2024</RevitVersion>
     <TargetFramework>net48</TargetFramework>
     <DefineConstants>$(DefineConstants);R24</DefineConstants>
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R24_OR_GREATER</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R24_OR_GREATER</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="$(Configuration.Contains('R25'))">
     <RevitVersion>2025</RevitVersion>
     <TargetFramework>net8.0-windows</TargetFramework>
     <DefineConstants>$(DefineConstants);R25</DefineConstants>
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R24_OR_GREATER;R25_OR_GREATER</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R24_OR_GREATER;R25_OR_GREATER</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="$(Configuration.Contains('R26'))">
     <TargetFramework>net8.0-windows</TargetFramework>
     <RevitVersion>2026</RevitVersion>
     <DefineConstants>$(DefineConstants);R26</DefineConstants>
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R24_OR_GREATER;R25_OR_GREATER;R26_OR_GREATER</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R24_OR_GREATER;R25_OR_GREATER;R26_OR_GREATER</DefineConstants>
   </PropertyGroup>
   <PropertyGroup>
     <Version>$(RevitVersion).1.0.1</Version>
@@ -67,25 +70,25 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug R20|AnyCPU'">
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R20</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R20</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug R21|AnyCPU'">
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R21_OR_GREATER;R21</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R21_OR_GREATER;R21</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug R22|AnyCPU'">
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R22</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R22</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug R23|AnyCPU'">
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R23</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R23</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug R24|AnyCPU'">
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R24_OR_GREATER;R24</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R24_OR_GREATER;R24</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug R25|AnyCPU'">
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R24_OR_GREATER;R25_OR_GREATER;R25</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R24_OR_GREATER;R25_OR_GREATER;R25</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug R26|AnyCPU'">
-    <DefineConstants>$(DefineConstants);R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R24_OR_GREATER;R25_OR_GREATER;R26_OR_GREATER;R26</DefineConstants>
+    <DefineConstants>$(DefineConstants);R19_OR_GREATER;R20_OR_GREATER;R21_OR_GREATER;R22_OR_GREATER;R23_OR_GREATER;R24_OR_GREATER;R25_OR_GREATER;R26_OR_GREATER;R26</DefineConstants>
   </PropertyGroup>
   <PropertyGroup>
     <StartAction>Program</StartAction>
@@ -114,10 +117,15 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Nice3point.Revit.Build.Tasks" Version="3.0.1" />
-    <PackageReference Include="Nice3point.Revit.Toolkit" Version="$(RevitVersion).*" />
-    <PackageReference Include="Nice3point.Revit.Extensions" Version="$(RevitVersion).*" />
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitVersion).*-*" />
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitVersion).*-*" />
+    <PackageReference Include="Nice3point.Revit.Toolkit" Version="$(RevitVersion).*" Condition="'$(RevitVersion)' != '2019'" />
+    <PackageReference Include="Nice3point.Revit.Extensions" Version="$(RevitVersion).*" Condition="'$(RevitVersion)' != '2019'" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitVersion).*-*" Condition="'$(RevitVersion)' != '2019'" ExcludeAssets="runtime" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitVersion).*-*" Condition="'$(RevitVersion)' != '2019'" ExcludeAssets="runtime" />
+    <!-- These 2019 packages reference Revit 2020; R19 uses native APIs instead. -->
+    <PackageReference Include="Nice3point.Revit.Toolkit" Version="2019.0.12" Condition="'$(RevitVersion)' == '2019'" ExcludeAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Extensions" Version="2019.5.6" Condition="'$(RevitVersion)' == '2019'" ExcludeAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2019.2.60" Condition="'$(RevitVersion)' == '2019'" ExcludeAssets="runtime" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2019.2.60" Condition="'$(RevitVersion)' == '2019'" ExcludeAssets="runtime" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.*" />
     <PackageReference Include="ILRepack" Version="2.0.41" />
   </ItemGroup>

@@ -62,7 +62,8 @@ public class AbstractParameterTypesProvider
 
     public AbstractParameterType FromDefinitionOfParameterType(DefinitionOfParameterType def)
     {
-        Enum.TryParse(def.TypeName, out UnitType type);
+        if (!Enum.TryParse(def.TypeName, out UnitType type) || !Enum.IsDefined(typeof(UnitType), type))
+            throw new ArgumentException($"Unsupported unit type: {def.TypeName}");
         return new AbstractParameterType(type, def.SizeTableType);
     }
 

@@ -29,6 +29,8 @@ public class SizeTableInfo
 
 	public DataTable Table { get; } = new();
 
+    public string GetHeaderType(DataColumn column) => _headerTypes.TryGetValue(column.Caption, out var type) ? type.SizeTablesTypeName : string.Empty;
+
 	public SizeTableInfo(
 		string? name,
 		List<AbstractParameterType> abstractParameterTypes,
@@ -91,6 +93,7 @@ public class SizeTableInfo
 	{
 		if (index == 0)
 			return;
+		_headerTypes.Remove(Table.Columns[index].Caption);
 		Table.Columns.RemoveAt(index);
 	}
 
@@ -114,7 +117,7 @@ public class SizeTableInfo
 					.Where(c => c is not null)
 					.Select(c => (c, _headerTypes[c.Caption]))
 					.Select(pair =>
-						$"{GetHeaderForFirstColumn(pair.c)}" + $"{pair.Item2.SizeTablesTypeName}"
+						DelimitedText.Quote($"{GetHeaderForFirstColumn(pair.c)}{pair.Item2.SizeTablesTypeName}")
 					)
 			)
 		);
@@ -149,23 +152,28 @@ public class SizeTableInfo
 
 	private string ValidateAsNumber(string str) => str.Replace(_systemDecimalSeparator, ".");
 
-	public void PasteFromClipboard(int rowIndex, int columnIndex)
-	{
-		var cells = Clipboard.GetText().ParseAsCells().ToList();
-		foreach (var cell in cells)
-		{
-			var curRowIndex = rowIndex + cell.RowIndex;
-			if (curRowIndex >= Table.Rows.Count)
-				Table.Rows.Add(Table.NewRow());
+	public void PasteFromClipboard(int rowIndex, int columnIndex) =>
+        DelimitedText.Paste(Table, Clipboard.GetText(), rowIndex, columnIndex);
 
-			var curColumnIndex = columnIndex + cell.ColumnIndex;
-			if (curColumnIndex >= Table.Columns.Count)
-				continue;
-
-			var curCell = cell.WithRowIndex(curRowIndex).WithColumnIndex(curColumnIndex);
-			SetCellValue(Table, curCell);
-		}
-	}
+    public void LoadCsv(string text)
+    {
+        var rows = DelimitedText.Parse(text, ',');
+        if (rows.Count == 0 || rows[0].Count == 0 || rows[0][0] != "") throw new FormatException("Invalid CSV header");
+        for (int i = 1; i < rows[0].Count; i++)
+        {
+            string header = rows[0][i]; int marker = header.IndexOf("##", StringComparison.Ordinal);
+            if (marker <= 0) throw new FormatException("Invalid CSV header: " + header);
+            string name = header.Substring(0, marker), typeName = header.Substring(marker);
+            var type = _abstractParameterTypes.FirstOrDefault(t => string.Equals(t.SizeTablesTypeName, typeName, StringComparison.OrdinalIgnoreCase));
+            if (type is null || Table.Columns.Contains(name)) throw new FormatException("Unknown or duplicate CSV header: " + header);
+            _headerTypes.Add(name, type);
+            var column = Table.Columns.Add(name, typeName.StartsWith("##OTHER##", StringComparison.OrdinalIgnoreCase) ? typeof(string) : typeof(double));
+            column.Caption = name;
+        }
+        for (int i = 1; i < rows.Count; i++) if (rows[i].Count != Table.Columns.Count) throw new FormatException("CSV row width does not match header");
+        var data = string.Join("\n", rows.Skip(1).Select(row => string.Join("\t", row.Select(DelimitedText.Quote))));
+        if (data.Length > 0) DelimitedText.Paste(Table, data, 0, 0);
+    }
 
 	public void FillTableCells(List<Cell> cells)
 	{
@@ -181,7 +189,7 @@ public class SizeTableInfo
 		{
 			Type columnType = dataTable.Columns[cell.ColumnIndex].DataType;
 			dataTable.Rows[cell.RowIndex][cell.ColumnIndex] =
-				columnType == typeof(string) ? cell.Text : cell.Text.ToDouble();
+				columnType == typeof(string) ? (object)cell.Text : string.IsNullOrWhiteSpace(cell.Text) ? DBNull.Value : cell.Text.ToDouble();
 		}
 		catch
 		{

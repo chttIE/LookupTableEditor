@@ -19,14 +19,14 @@ class LookupTableEditorCommand : IExternalCommand
         if (!doc.IsFamilyDocument)
             return Result.Cancelled;
         MainWindow? mainView = default;
-#if REVIT2025_OR_GREATER
+#if R25_OR_GREATER
         System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 #endif
         try
         {
             var parameterTypesProvider = new AbstractParameterTypesProvider();
             var familiesService = new FamiliesService(doc, parameterTypesProvider);
-            var sizeTableService = new SizeTableService(
+            using var sizeTableService = new SizeTableService(
                 doc,
                 uiApp.Application,
                 parameterTypesProvider

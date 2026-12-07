@@ -1,6 +1,8 @@
 ﻿using System;
 using Autodesk.Revit.DB;
+#if R22_OR_GREATER
 using Nice3point.Revit.Extensions;
+#endif
 
 namespace LookupTableEditor.Extentions;
 
@@ -30,7 +32,7 @@ public static class ParameterExtention
     {
         return LabelUtils.GetLabelForGroup(definition.GetGroupTypeId());
     }
-#elif R20_OR_GREATER
+#else
 	public static string GetGroupName(this Definition definition)
 	{
 		return LabelUtils.GetLabelFor(definition.ParameterGroup);

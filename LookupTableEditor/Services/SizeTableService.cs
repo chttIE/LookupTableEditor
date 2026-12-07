@@ -38,7 +38,7 @@ public class SizeTableService : IDisposable
         var defs = GetDefenitionsOfParameterType();
 
         AbstractParameterTypes =
-            defs?.ConvertAll(def => _parameterTypesProvider.FromDefinitionOfParameterType(def))
+            defs?.Select(def => { try { return _parameterTypesProvider.FromDefinitionOfParameterType(def); } catch (ArgumentException) { return null; } }).Where(t => t is not null).Select(t => t!).ToList()
             ?? new();
     }
 
@@ -51,6 +51,7 @@ public class SizeTableService : IDisposable
     {
         var parametersTypes = _app.VersionNumber.ToInt() switch
         {
+            2019 => Resource.ParametersTypes2020,
             2020 => Resource.ParametersTypes2020,
             2021 => Resource.ParametersTypes2021,
             2022 => Resource.ParametersTypes2022,
@@ -78,7 +79,7 @@ public class SizeTableService : IDisposable
     public SizeTableInfo GetSizeTableInfo(string name)
     {
         SizeTableInfo sizeTableInfo = new(name, AbstractParameterTypes, _parameterTypesProvider);
-        var familySizeTable = Manager.GetSizeTable(name);
+        using var familySizeTable = Manager.GetSizeTable(name);
 
         sizeTableInfo.InsertFirstColumn();
 
@@ -110,32 +111,6 @@ public class SizeTableService : IDisposable
         return sizeTableInfo;
     }
 
-    public string? ImportSizeTable(SizeTableInfo tableInfo)
-    {
-        FamilySizeTableErrorInfo errorInfo = new();
-
-        _doc.Run(
-            "Set size table",
-            () =>
-            {
-                if (Manager.HasSizeTable(tableInfo.Name))
-                    Manager.RemoveSizeTable(tableInfo.Name);
-
-                Manager.ImportSizeTable(_doc, tableInfo.FilePath, errorInfo);
-            }
-        );
-
-        if (errorInfo.FamilySizeTableErrorType == FamilySizeTableErrorType.Undefined)
-        {
-            return null;
-        }
-        return $"Проблема импорта таблицы:\n"
-            + $"{errorInfo.FamilySizeTableErrorType}\n"
-            + $"{errorInfo.InvalidHeaderText}\n"
-            + $"{errorInfo.InvalidColumnIndex}\n"
-            + $"{errorInfo.InvalidRowIndex}";
-    }
-
     public void SaveSizeTableOnTheDisk(SizeTableInfo tableInfo)
     {
         var folderPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
@@ -146,41 +121,41 @@ public class SizeTableService : IDisposable
         sw.Write(tableInfo.ConvertToString());
     }
 
-    public (SizeTableInfo?, string?) Update(SizeTableInfo tableInfo)
+    public SizeTableInfo OpenCsv(string path)
     {
-        try
-        {
-            SaveSizeTableOnTheDisk(tableInfo);
-            var res = ImportSizeTable(tableInfo);
-            if (res is not null)
-                return (null, res);
-            tableInfo = GetSizeTableInfo(tableInfo.Name!);
-            return (tableInfo, null);
-        }
-        catch (Exception ex)
-        {
-            return (null, $"Возникла проблема:\n{ex.Message}");
-        }
+        var info = new SizeTableInfo(Path.GetFileNameWithoutExtension(path), AbstractParameterTypes, _parameterTypesProvider);
+        info.InsertFirstColumn();
+        info.LoadCsv(DelimitedText.Decode(File.ReadAllBytes(path), win1251));
+        return info;
     }
 
-    public string CreateFormula(
-        FamilyParameter parameter,
-        SizeTableInfo tableInfo,
-        List<FamilyParameter> keyParameters
-    )
+    public (SizeTableInfo?, string?) Update(SizeTableInfo tableInfo, FamilyParameter? target = null, string? formula = null)
     {
-        if (parameter.Formula != null)
-            return parameter.Formula;
-
-        var tableName = $"\"{tableInfo.Name}\"";
-        var columnName = parameter.Definition.Name;
-        var defaultValue =
-            tableInfo.Table.Rows[0][columnName.Replace(".", "_")].ToString()?.Replace("\"", "")
-            ?? string.Empty;
-
-        var keys = string.Join(", ", keyParameters.Select(x => x.Definition.Name));
-
-        var res = $"size_lookup({tableName}, \"{columnName}\", \"{defaultValue}\" {keys})";
-        return res;
+        string dir = Path.Combine(Path.GetTempPath(), "LookupTableEditor", Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(dir);
+            string path = Path.Combine(dir, tableInfo.Name + ".csv");
+            File.WriteAllText(path, tableInfo.ConvertToString(), win1251);
+            using (var transaction = new Transaction(_doc, "Update lookup table"))
+            {
+                if (transaction.Start() != TransactionStatus.Started) throw new InvalidOperationException("Could not start transaction");
+                try
+                {
+                    if (Manager.HasSizeTable(tableInfo.Name) && !Manager.RemoveSizeTable(tableInfo.Name)) throw new InvalidOperationException("Could not remove previous table");
+                    using (var error = new FamilySizeTableErrorInfo())
+                    {
+                        bool imported = Manager.ImportSizeTable(_doc, path, error);
+                        if (!imported || error.FamilySizeTableErrorType != FamilySizeTableErrorType.Undefined) throw new InvalidOperationException($"Import failed: {error.FamilySizeTableErrorType}, {error.InvalidHeaderText}, {error.InvalidRowIndex}, {error.InvalidColumnIndex}");
+                    }
+                    if (target != null && formula != null) _doc.FamilyManager.SetFormula(target, formula);
+                    if (transaction.Commit() != TransactionStatus.Committed) throw new InvalidOperationException("Transaction was not committed");
+                }
+                catch { if (transaction.GetStatus() == TransactionStatus.Started) transaction.RollBack(); throw; }
+            }
+            return (GetSizeTableInfo(tableInfo.Name!), null);
+        }
+        catch (Exception ex) { return (null, $"Возникла проблема:\n{ex.Message}"); }
+        finally { try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 }

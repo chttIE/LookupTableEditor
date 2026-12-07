@@ -1,27 +1,23 @@
-﻿using LookupTableEditor.Commands;
-using Nice3point.Revit.Extensions;
-using Nice3point.Revit.Toolkit.External;
+using Autodesk.Revit.UI;
+using System;
+using System.Reflection;
+using System.Linq;
+using System.Windows.Media.Imaging;
+using LookupTableEditor.Commands;
 
 namespace LookupTableEditor;
 
-/// <summary>
-///     Application entry point
-/// </summary>
-public class Application : ExternalApplication
+public class Application : IExternalApplication
 {
-    private const string Name = nameof(LookupTableEditor);
-
-    public override void OnStartup()
+    public Result OnStartup(UIControlledApplication application)
     {
-        CreateRibbon();
+        var panel = application.GetRibbonPanels().FirstOrDefault(p => p.Name == "Nutson") ?? application.CreateRibbonPanel("Nutson");
+        var data = new PushButtonData("LookupTableEditor", "LookupTableEditor", Assembly.GetExecutingAssembly().Location, typeof(LookupTableEditorCommand).FullName);
+        var button = (PushButton)panel.AddItem(data);
+        button.Image = new BitmapImage(new Uri("/LookupTableEditor;component/Resources/Icons/LookupTableEditor16.png", UriKind.Relative));
+        button.LargeImage = new BitmapImage(new Uri("/LookupTableEditor;component/Resources/Icons/LookupTableEditor32.png", UriKind.Relative));
+        return Result.Succeeded;
     }
 
-    private void CreateRibbon()
-    {
-        Application
-            .CreatePanel("Nutson")
-            .AddPushButton<LookupTableEditorCommand>(Name)
-            .SetImage($"/{Name};component/Resources/Icons/{Name}16.png")
-            .SetLargeImage($"/{Name};component/Resources/Icons/{Name}32.png");
-    }
+    public Result OnShutdown(UIControlledApplication application) => Result.Succeeded;
 }
